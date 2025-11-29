@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DESTINÉE GLORIEUSE KINSHASA — Web App Prototype</title>
+  <meta name="description" content="Prototype single-file pour l'application mobile 'Destinée Glorieuse' — version web statique pour GitHub Pages." />
+
+  <!-- Tailwind CDN for quick, nice UI (production: compile Tailwind for performance) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* small extra styles */
+    .card { @apply bg-white rounded-2xl shadow-md p-4 } /* tailwind inlined via script */
+    .tiny { font-size: .85rem }
+    /* fallback if tailwind not applied */
+    body { background: linear-gradient(180deg,#f7fafc,#fff); }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-gray-800">
+  <div class="max-w-5xl mx-auto p-4">
+    <header class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center text-white font-bold">DG</div>
+        <div>
+          <h1 class="text-xl font-extrabold">DESTINÉE GLORIEUSE KINSHASA</h1>
+          <div class="tiny text-gray-600">Prototype web (index.html) — GitHub Pages ready</div>
+        </div>
+      </div>
+      <nav class="flex gap-2 items-center">
+        <button id="btn-home" class="px-3 py-2 rounded-lg hover:bg-gray-100">Accueil</button>
+        <button id="btn-events" class="px-3 py-2 rounded-lg hover:bg-gray-100">Événements</button>
+        <button id="btn-prayers" class="px-3 py-2 rounded-lg hover:bg-gray-100">Prières</button>
+        <button id="btn-media" class="px-3 py-2 rounded-lg hover:bg-gray-100">Médias</button>
+        <button id="btn-donate" class="px-3 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700">Don</button>
+        <button id="btn-admin" class="px-3 py-2 rounded-lg text-sm border">Admin</button>
+      </nav>
+    </header>
+
+    <!-- Main content containers (single page app) -->
+    <main id="app">
+      <!-- HOME / Feed -->
+      <section id="view-home" class="space-y-4">
+        <div class="card">
+          <div class="flex items-start gap-3">
+            <img src="https://placehold.co/64x64?text=DG" alt="avatar" class="w-12 h-12 rounded-full" />
+            <div class="flex-1">
+              <textarea id="post-text" rows="3" class="w-full border rounded-md p-2" placeholder="Écrire une annonce, un encouragement, un témoignage..."></textarea>
+              <div class="flex items-center justify-between mt-2">
+                <div class="flex gap-2 items-center">
+                  <label class="tiny text-gray-600">Ajouter image</label>
+                  <input id="post-image" type="file" accept="image/*" />
+                </div>
+                <div>
+                  <button id="btn-post" class="px-3 py-1 bg-blue-600 text-white rounded-lg">Publier</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="feed" class="space-y-3">
+          <!-- posts injected here -->
+        </div>
+      </section>
+
+      <!-- EVENTS -->
+      <section id="view-events" class="hidden space-y-4">
+        <div class="card flex items-center justify-between">
+          <div>
+            <h2 class="font-bold">Événements à venir</h2>
+            <div class="tiny text-gray-600">Créer, RSVP et gérer la capacité</div>
+          </div>
+          <div>
+            <button id="btn-new-event" class="px-3 py-1 bg-indigo-600 text-white rounded-lg">Nouvel événement</button>
+          </div>
+        </div>
+
+        <div id="events-list" class="space-y-3">
+          <!-- events injected -->
+        </div>
+      </section>
+
+      <!-- PRAYERS -->
+      <section id="view-prayers" class="hidden space-y-4">
+        <div class="card">
+          <h2 class="font-bold">Mur des prières</h2>
+          <div class="tiny text-gray-600">Publier une demande de prière publique ou privée</div>
+          <textarea id="prayer-text" rows="3" class="w-full border rounded-md p-2 mt-2" placeholder="Ecrire votre demande de prière..."></textarea>
+          <div class="flex items-center gap-2 mt-2">
+            <label><input type="checkbox" id="prayer-private"> Privée</label>
+            <button id="btn-pray-post" class="px-3 py-1 bg-yellow-500 rounded-lg">Publier</button>
+          </div>
+        </div>
+
+        <div id="prayer-wall" class="space-y-3">
+          <!-- prayers -->
+        </div>
+      </section>
+
+      <!-- MEDIA -->
+      <section id="view-media" class="hidden space-y-4">
+        <div class="card">
+          <h2 class="font-bold">Médias</h2>
+          <div class="tiny text-gray-600">Sermons, chants et vidéos (local prototype)</div>
+          <div class="mt-2 flex gap-2">
+            <input id="media-file" type="file" accept="audio/*,video/*" />
+            <button id="btn-media-add" class="px-3 py-1 bg-gray-800 text-white rounded-lg">Ajouter</button>
+          </div>
+        </div>
+
+        <div id="media-list" class="space-y-3">
+          <!-- media list -->
+        </div>
+      </section>
+
+      <!-- DONATION -->
+      <section id="view-donate" class="hidden space-y-4">
+        <div class="card">
+          <h2 class="font-bold">Faire un don</h2>
+          <div class="tiny text-gray-600">Simulé — pour production, connecter Stripe / Flutterwave / Mobile Money</div>
+          <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="donor-name" placeholder="Nom" class="border p-2 rounded" />
+            <input id="donor-amount" placeholder="Montant (CDF)" class="border p-2 rounded" />
+            <select id="donor-method" class="border p-2 rounded">
+              <option value="momo">MoMo</option>
+              <option value="card">Carte</option>
+              <option value="cash">En personne</option>
+            </select>
+          </div>
+          <div class="mt-3">
+            <button id="btn-donate-submit" class="px-4 py-2 bg-green-600 text-white rounded-lg">Donner</button>
+            <button id="btn-donate-history" class="px-4 py-2 ml-2 border rounded-lg">Historique</button>
+          </div>
+        </div>
+
+        <div id="donation-history" class="space-y-3 hidden card"></div>
+      </section>
+
+      <!-- ADMIN (local) -->
+      <section id="view-admin" class="hidden space-y-4">
+        <div class="card">
+          <h2 class="font-bold">Panneau Admin (prototype local)</h2>
+          <div class="tiny text-gray-600">Mot de passe admin : <strong>admin123</strong> (local only)</div>
+          <div class="mt-2 flex gap-2">
+            <input id="admin-pass" type="password" placeholder="Mot de passe" class="border p-2 rounded" />
+            <button id="btn-admin-login" class="px-3 py-1 bg-blue-600 text-white rounded-lg">Se connecter</button>
+          </div>
+        </div>
+
+        <div id="admin-panel" class="hidden card">
+          <h3 class="font-semibold">Actions</h3>
+          <div class="mt-2 flex gap-2">
+            <button id="admin-clear" class="px-3 py-1 border rounded">Effacer tout (posts/event/prayers)</button>
+            <button id="admin-export" class="px-3 py-1 border rounded">Exporter JSON</button>
+          </div>
+
+          <pre id="admin-output" class="mt-3 bg-gray-50 p-2 rounded tiny max-h-60 overflow-auto"></pre>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="mt-6 text-center tiny text-gray-500">Prototype — pour production: intégrer backend (Firebase / Supabase), paiement & streaming. Version single-file (index.html) — prêt pour GitHub Pages.</footer>
+  </div>
+
+
+  <!-- App logic: uses localStorage to persist data. Replace storage calls with real API for production. -->
+  <script>
+    // Simple SPA router
+    const views = ['home','events','prayers','media','donate','admin'];
+    function showView(name){
+      views.forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
+      document.getElementById('view-'+name).classList.remove('hidden');
+      history.replaceState({}, '', '#'+name);
+    }
+    // nav buttons
+    document.getElementById('btn-home').onclick = () => showView('home');
+    document.getElementById('btn-events').onclick = () => showView('events');
+    document.getElementById('btn-prayers').onclick = () => showView('prayers');
+    document.getElementById('btn-media').onclick = () => showView('media');
+    document.getElementById('btn-donate').onclick = () => showView('donate');
+    document.getElementById('btn-admin').onclick = () => showView('admin');
+
+    // Data helpers
+    function read(key){ return JSON.parse(localStorage.getItem(key)||'null'); }
+    function write(key,val){ localStorage.setItem(key, JSON.stringify(val)); }
+    function ensure(){
+      if(!read('dg_posts')) write('dg_posts',[]);
+      if(!read('dg_events')) write('dg_events',[]);
+      if(!read('dg_prayers')) write('dg_prayers',[]);
+      if(!read('dg_media')) write('dg_media',[]);
+      if(!read('dg_donations')) write('dg_donations',[]);
+    }
+    ensure();
+
+    // UTIL: convert file to dataURL
+    function fileToDataURL(file){
+      return new Promise((res,rej)=>{
+        const r = new FileReader();
+        r.onload = ()=>res(r.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    // FEED
+    async function createPost(){
+      const text = document.getElementById('post-text').value.trim();
+      const file = document.getElementById('post-image').files[0];
+      if(!text && !file){ alert('Écris quelque chose ou ajoute une image'); return }
+      let img = null;
+      if(file) img = await fileToDataURL(file);
+      const posts = read('dg_posts')||[];
+      posts.unshift({id:Date.now(),text, img, created: new Date().toISOString()});
+      write('dg_posts', posts);
+      document.getElementById('post-text').value='';
+      document.getElementById('post-image').value='';
+      renderFeed();
+    }
+    document.getElementById('btn-post').onclick = createPost;
+
+    function renderFeed(){
+      const feed = document.getElementById('feed'); feed.innerHTML='';
+      const posts = read('dg_posts')||[];
+      if(posts.length===0) feed.innerHTML = '<div class="card tiny text-gray-600">Aucune annonce pour le moment.</div>';
+      posts.forEach(p=>{
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML = `
+          <div class="flex items-start gap-3">
+            <img src="https://placehold.co/48x48?text=U" class="w-12 h-12 rounded-full" />
+            <div class="flex-1">
+              <div class="tiny text-gray-600">${new Date(p.created).toLocaleString()}</div>
+              <div class="mt-1">${escapeHtml(p.text)}</div>
+              ${p.img? `<img src="${p.img}" class="mt-2 rounded max-w-full" />`:''}
+              <div class="mt-2 flex gap-2">
+                <button class="btn-like tiny px-2 py-1 border rounded">Prier</button>
+                <button class="btn-share tiny px-2 py-1 border rounded">Partager</button>
+              </div>
+            </div>
+          </div>
+        `;
+        feed.appendChild(el);
+      });
+    }
+
+    // EVENTS
+    function openNewEventDialog(){
+      const title = prompt('Titre de l\'événement');
+      if(!title) return;
+      const date = prompt('Date et heure (ex: 2025-12-24 18:00)');
+      const place = prompt('Lieu');
+      const cap = prompt('Capacité (nombre de places)')||100;
+      const events = read('dg_events')||[];
+      events.push({id:Date.now(),title,date,place,capacity:parseInt(cap),attendees:[]});
+      write('dg_events',events);
+      renderEvents();
+    }
+    document.getElementById('btn-new-event').onclick = openNewEventDialog;
+
+    function renderEvents(){
+      const list = document.getElementById('events-list'); list.innerHTML='';
+      const events = (read('dg_events')||[]).sort((a,b)=>new Date(a.date)-new Date(b.date));
+      if(events.length===0) list.innerHTML='<div class="card tiny text-gray-600">Aucun événement.</div>';
+      events.forEach(ev=>{
+        const el = document.createElement('div'); el.className='card flex items-center justify-between';
+        el.innerHTML = `
+          <div>
+            <div class="font-semibold">${escapeHtml(ev.title)}</div>
+            <div class="tiny text-gray-600">${escapeHtml(ev.date)} — ${escapeHtml(ev.place)}</div>
+            <div class="tiny text-gray-600">Places: ${ev.attendees.length}/${ev.capacity}</div>
+          </div>
+          <div>
+            <button data-id="${ev.id}" class="btn-rsvp px-3 py-1 bg-indigo-600 text-white rounded">RSVP</button>
+          </div>
+        `;
+        list.appendChild(el);
+      });
+      // attach RSVP events
+      document.querySelectorAll('.btn-rsvp').forEach(b=>b.onclick = ()=>{
+        const id = +b.dataset.id; rsvpEvent(id);
+      });
+    }
+    function rsvpEvent(id){
+      const events = read('dg_events')||[];
+      const ev = events.find(e=>e.id===id);
+      if(!ev) return alert('événement introuvable');
+      if(ev.attendees.length>=ev.capacity) return alert('Complet');
+      const name = prompt('Votre nom pour RSVP');
+      if(!name) return;
+      ev.attendees.push({name, at: new Date().toISOString()});
+      write('dg_events', events);
+      renderEvents();
+      alert('RSVP enregistré — merci !');
+    }
+
+    // PRAYERS
+    function createPrayer(){
+      const text = document.getElementById('prayer-text').value.trim();
+      const isPrivate = document.getElementById('prayer-private').checked;
+      if(!text) return alert('Écris une demande');
+      const prayers = read('dg_prayers')||[];
+      prayers.unshift({id:Date.now(), text, private: !!isPrivate, created: new Date().toISOString(), count:0});
+      write('dg_prayers',prayers);
+      document.getElementById('prayer-text').value='';
+      document.getElementById('prayer-private').checked=false;
+      renderPrayers();
+    }
+    document.getElementById('btn-pray-post').onclick = createPrayer;
+
+    function renderPrayers(){
+      const wall = document.getElementById('prayer-wall'); wall.innerHTML='';
+      const prayers = read('dg_prayers')||[];
+      if(prayers.length===0) wall.innerHTML='<div class="card tiny text-gray-600">Aucune demande.</div>';
+      prayers.forEach(p=>{
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML = `
+          <div class="tiny text-gray-600">${new Date(p.created).toLocaleString()} ${p.private?'<span class="px-2 py-0.5 ml-2 text-xs bg-gray-100 rounded">Privée</span>':''}</div>
+          <div class="mt-1">${escapeHtml(p.text)}</div>
+          <div class="mt-2 flex gap-2">
+            <button class="btn-letpray px-2 py-1 border rounded">J'ai prié (${p.count})</button>
+            <button class="btn-remove tiny px-2 py-1 border rounded">Supprimer</button>
+          </div>
+        `;
+        wall.appendChild(el);
+      });
+      // attach handlers
+      document.querySelectorAll('.btn-letpray').forEach((b,i)=> b.onclick = ()=>{ prayCount(i); });
+      document.querySelectorAll('.btn-remove').forEach((b,i)=> b.onclick = ()=>{ removePrayer(i); });
+    }
+    function prayCount(index){
+      const prayers = read('dg_prayers')||[]; if(!prayers[index]) return;
+      prayers[index].count = (prayers[index].count||0)+1;
+      write('dg_prayers',prayers); renderPrayers();
+    }
+    function removePrayer(i){ if(!confirm('Supprimer cette demande?')) return; const prayers = read('dg_prayers')||[]; prayers.splice(i,1); write('dg_prayers',prayers); renderPrayers(); }
+
+    // MEDIA
+    document.getElementById('btn-media-add').onclick = async ()=>{
+      const file = document.getElementById('media-file').files[0]; if(!file) return alert('Choisis un fichier');
+      const data = await fileToDataURL(file);
+      const media = read('dg_media')||[]; media.unshift({id:Date.now(), name:file.name, type:file.type, src:data, created:new Date().toISOString()}); write('dg_media',media); renderMedia();
+    }
+    function renderMedia(){
+      const list = document.getElementById('media-list'); list.innerHTML=''; const media = read('dg_media')||[];
+      if(media.length===0) list.innerHTML='<div class="card tiny text-gray-600">Aucun média.</div>';
+      media.forEach(m=>{
+        const el = document.createElement('div'); el.className='card flex items-center gap-3';
+        el.innerHTML = `
+          <div class="flex-1">
+            <div class="font-semibold">${escapeHtml(m.name)}</div>
+            <div class="tiny text-gray-600">${new Date(m.created).toLocaleString()}</div>
+          </div>
+          <div>
+            ${m.type.startsWith('audio')?`<audio controls src="${m.src}"></audio>`:''}
+            ${m.type.startsWith('video')?`<video controls style="max-width:220px" src="${m.src}"></video>`:''}
+          </div>
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    // DONATIONS
+    document.getElementById('btn-donate-submit').onclick = ()=>{
+      const name = document.getElementById('donor-name').value||'Anonyme';
+      const amount = parseFloat(document.getElementById('donor-amount').value)||0;
+      const method = document.getElementById('donor-method').value;
+      if(amount<=0) return alert('Indique un montant > 0');
+      const donations = read('dg_donations')||[]; donations.unshift({id:Date.now(),name,amount,method,created:new Date().toISOString()}); write('dg_donations', donations);
+      alert('Merci pour votre don (prototype) — pour vrais paiements connecter un service paiement.');
+      document.getElementById('donor-name').value=''; document.getElementById('donor-amount').value=''; renderDonations();
+    }
+    document.getElementById('btn-donate-history').onclick = ()=>{ document.getElementById('donation-history').classList.toggle('hidden'); renderDonations(); }
+    function renderDonations(){ const el = document.getElementById('donation-history'); const list = read('dg_donations')||[]; el.innerHTML=''; if(list.length===0) el.innerHTML='<div class="tiny text-gray-600">Aucun don enregistré.</div>';
+      list.forEach(d=> el.innerHTML += `<div class="p-2 border-b tiny">${new Date(d.created).toLocaleString()} — ${escapeHtml(d.name)} — ${d.amount} CDF (${escapeHtml(d.method)})</div>`);
+    }
+
+    // ADMIN
+    document.getElementById('btn-admin-login').onclick = ()=>{
+      const pass = document.getElementById('admin-pass').value;
+      if(pass==='admin123'){ document.getElementById('admin-panel').classList.remove('hidden'); alert('Accès admin activé (local prototype)'); }
+      else alert('Mot de passe incorrect');
+    }
+    document.getElementById('admin-clear').onclick = ()=>{ if(!confirm('Effacer posts, events, prayers et media?')) return; ['dg_posts','dg_events','dg_prayers','dg_media','dg_donations'].forEach(k=>localStorage.removeItem(k)); ensure(); renderAll(); }
+    document.getElementById('admin-export').onclick = ()=>{ document.getElementById('admin-output').textContent = JSON.stringify({posts:read('dg_posts'),events:read('dg_events'),prayers:read('dg_prayers'),media:read('dg_media'),donations:read('dg_donations')},null,2); }
+
+    // helpers
+    function escapeHtml(str){ if(!str) return ''; return String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br/>'); }
+
+    // initial render
+    function renderAll(){ renderFeed(); renderEvents(); renderPrayers(); renderMedia(); renderDonations(); }
+    renderAll();
+
+    // router initial
+    const start = location.hash.replace('#','') || 'home'; if(views.includes(start)) showView(start); else showView('home');
+
+    // keyboard shortcuts (developer convenience)
+    window.addEventListener('keydown', e=>{ if(e.ctrlKey && e.key==='1') showView('home'); if(e.ctrlKey && e.key==='2') showView('events'); });
+
+    // small note to developer: to convert this prototype to real app:
+    // - remplacer localStorage par appels API (Firebase / Supabase)
+    // - sécuriser routes et admin via Auth
+    // - intégrer Stripe/Flutterwave/MoMo pour paiements
+    // - utiliser un CDN/Storage pour médias (Firebase Storage)
+
+  </script>
+</body>
+</html>
